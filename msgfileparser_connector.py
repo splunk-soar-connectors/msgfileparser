@@ -284,6 +284,17 @@ class MsgFileParserConnector(BaseConnector):
         scheme, remainder = url.split("://", 1)
         return f"{scheme.lower()}://{remainder}"
 
+    @staticmethod
+    def _decode_html_stream(value):
+        if not isinstance(value, bytes):
+            return str(value)
+        if value.startswith((b"\xff\xfe", b"\xfe\xff")):
+            return value.decode("utf-16", errors="replace")
+        try:
+            return value.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            return value.decode("windows-1252", errors="replace")
+
     def _remove_whatwg_whitespace(self, value):
         return value.translate({ord("\t"): None, ord("\n"): None, ord("\r"): None})
 
@@ -556,15 +567,18 @@ class MsgFileParserConnector(BaseConnector):
                         streamname = entry.name
                         try:
                             with doc.open(doc.root[streamname]) as innerstream:
-                                value = innerstream.read()
+                                value = self._decode_html_stream(innerstream.read())
                                 soup = BeautifulSoup(value, "html.parser")
                                 body_html = soup.prettify()
                                 if body_html:
                                     urls = set()
                                     domains = set()
+                                    ret_val = self._extract_urls_domains(action_result, body_html, urls, domains)
+                                    if phantom.is_fail(ret_val):
+                                        return action_result.get_status()
+
                                     email_artifact["cef"]["bodyHtml"] = body_html
                                     email_artifact["cef"]["bodyText"] = soup.get_text()
-                                    self._extract_urls_domains(action_result, value, urls, domains)
 
                                     self._add_artifacts("requestURL", urls, "URL Artifact", 0, severity, url_artifacts)
                                     self._add_artifacts("destinationDnsDomain", domains, "Domain Artifact", 0, severity, domain_artifacts)
