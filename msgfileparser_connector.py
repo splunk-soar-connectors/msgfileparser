@@ -63,17 +63,26 @@ class MsgFileParserConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_INVALID_INT_ERR.format(message="", param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        MSGFILEPARSER_INVALID_INT_ERR.format(message="", param=key),
+                    ), None
 
                 parameter = int(parameter)
             except:
-                return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_INVALID_INT_ERR.format(message="", param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, MSGFILEPARSER_INVALID_INT_ERR.format(message="", param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_INVALID_INT_ERR.format(message="non-negative", param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    MSGFILEPARSER_INVALID_INT_ERR.format(message="non-negative", param=key),
+                ), None
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, MSGFILEPARSER_INVALID_INT_ERR.format(message="non-zero positive", param=key)
+                    phantom.APP_ERROR,
+                    MSGFILEPARSER_INVALID_INT_ERR.format(message="non-zero positive", param=key),
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -106,7 +115,9 @@ class MsgFileParserConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(f"{MSGFILEPARSER_VAULT_INFO_EXTRACTION_ERR}. Error: {error_message}")
-            return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_VAULT_INFO_EXTRACTION_ERR)
+            return action_result.set_status(
+                phantom.APP_ERROR, MSGFILEPARSER_VAULT_INFO_EXTRACTION_ERR
+            )
 
         if not vault_info:
             return (phantom.APP_ERROR, MSGFILEPARSER_VAULT_ID_NOT_FOUND_ERR)
@@ -114,7 +125,9 @@ class MsgFileParserConnector(BaseConnector):
         try:
             metadata = vault_info["metadata"]
         except:
-            return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_VAULT_METADATA_NOT_FOUND_ERR)
+            return action_result.set_status(
+                phantom.APP_ERROR, MSGFILEPARSER_VAULT_METADATA_NOT_FOUND_ERR
+            )
 
         try:
             cef_artifact["fileHashSha256"] = metadata["sha256"]
@@ -189,12 +202,16 @@ class MsgFileParserConnector(BaseConnector):
                     pass
 
         if new_str_list and len(new_str_list) == len(encoded_strings):
-            self.debug_print("Creating a new string entirely from the encoded_strings and assigning into input_str")
+            self.debug_print(
+                "Creating a new string entirely from the encoded_strings and assigning into input_str"
+            )
             input_str = "".join(new_str_list)
 
         return input_str
 
-    def _create_email_artifact(self, mail: MsOxMessage, email_artifact, action_result, artifact_name, charset=None):
+    def _create_email_artifact(
+        self, mail: MsOxMessage, email_artifact, action_result, artifact_name, charset=None
+    ):
         headers = mail.header_dict
 
         # Parse email keys first
@@ -250,7 +267,9 @@ class MsgFileParserConnector(BaseConnector):
         try:
             input_dict_str = json.dumps(input_dict, sort_keys=True)
         except Exception as e:
-            self.debug_print("Handled exception in _create_dict_hash", self._get_error_message_from_exception(e))
+            self.debug_print(
+                "Handled exception in _create_dict_hash", self._get_error_message_from_exception(e)
+            )
             return None
 
         fips_enabled = self._get_fips_enabled()
@@ -305,7 +324,15 @@ class MsgFileParserConnector(BaseConnector):
             return False
         return True
 
-    def _add_attachments_to_container(self, mail: MsOxMessage, container_id, artifact_severity, run_auto_flag, action_result, email_artifact):
+    def _add_attachments_to_container(
+        self,
+        mail: MsOxMessage,
+        container_id,
+        artifact_severity,
+        run_auto_flag,
+        action_result,
+        email_artifact,
+    ):
         # get the attachments, domains and urls
         vault_artifacts = list()
         url_artifacts = list()
@@ -339,11 +366,15 @@ class MsgFileParserConnector(BaseConnector):
                 attachment_vault_id = result.get("vault_id")
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                self.debug_print(MSGFILEPARSER_UNABLE_TO_ADD_FILE_ERR.format(file_name, error_message))
+                self.debug_print(
+                    MSGFILEPARSER_UNABLE_TO_ADD_FILE_ERR.format(file_name, error_message)
+                )
                 continue
 
             # Create Vault artifact
-            ret_val, vault_artifact = self._get_vault_artifact(attachment_vault_id, file_name, action_result)
+            ret_val, vault_artifact = self._get_vault_artifact(
+                attachment_vault_id, file_name, action_result
+            )
             if ret_val and vault_artifact:
                 vault_artifact["severity"] = artifact_severity
                 if run_auto_flag is False:
@@ -351,7 +382,14 @@ class MsgFileParserConnector(BaseConnector):
                 vault_artifacts.append(vault_artifact)
 
         self._add_artifacts("requestURL", urls, "URL Artifact", 0, artifact_severity, url_artifacts)
-        self._add_artifacts("destinationDnsDomain", domains, "Domain Artifact", 0, artifact_severity, domain_artifacts)
+        self._add_artifacts(
+            "destinationDnsDomain",
+            domains,
+            "Domain Artifact",
+            0,
+            artifact_severity,
+            domain_artifacts,
+        )
 
         return (phantom.APP_SUCCESS, vault_artifacts, url_artifacts, domain_artifacts)
 
@@ -374,7 +412,10 @@ class MsgFileParserConnector(BaseConnector):
         uris.extend(self._remove_whatwg_whitespace(link.get_text()) for link in links)
 
         for attribute in ("src", "action"):
-            uris.extend(self._remove_whatwg_whitespace(element[attribute]) for element in soup.find_all(**{attribute: True}))
+            uris.extend(
+                self._remove_whatwg_whitespace(element[attribute])
+                for element in soup.find_all(**{attribute: True})
+            )
 
         for meta in soup.find_all("meta"):
             if str(meta.get("http-equiv", "")).lower() != "refresh":
@@ -386,7 +427,10 @@ class MsgFileParserConnector(BaseConnector):
 
         uris.extend(re.findall(uri_regexc, self._remove_whatwg_whitespace(file_data)))
 
-        uris = [self._normalize_url_scheme(self._clean_url(self._remove_whatwg_whitespace(uri))) for uri in uris]
+        uris = [
+            self._normalize_url_scheme(self._clean_url(self._remove_whatwg_whitespace(uri)))
+            for uri in uris
+        ]
         uris = [uri for uri in uris if uri.lower().startswith(("http://", "https://"))]
         urls |= set(uris)
 
@@ -408,7 +452,9 @@ class MsgFileParserConnector(BaseConnector):
 
         return phantom.APP_SUCCESS
 
-    def _add_artifacts(self, cef_key, input_set, artifact_name, start_index, artifact_severity, artifacts):
+    def _add_artifacts(
+        self, cef_key, input_set, artifact_name, start_index, artifact_severity, artifacts
+    ):
         added_artifacts = 0
         for entry in input_set:
             if not entry:
@@ -449,7 +495,9 @@ class MsgFileParserConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, message), saved_artifact_count
         return phantom.APP_SUCCESS, saved_artifact_count
 
-    def _create_container(self, action_result, email_artifact, label, container_severity, vault_path):
+    def _create_container(
+        self, action_result, email_artifact, label, container_severity, vault_path
+    ):
         # create a container
         container = dict()
         # set container severity
@@ -494,7 +542,9 @@ class MsgFileParserConnector(BaseConnector):
             # Make sure container exists first, provide a better error message than waiting for save_artifacts to fail
             ret_val, message, _ = self.get_container_info(container_id)
             if phantom.is_fail(ret_val):
-                return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_CONTAINERS_NOT_FOUND_ERR.format(message))
+                return action_result.set_status(
+                    phantom.APP_ERROR, MSGFILEPARSER_CONTAINERS_NOT_FOUND_ERR.format(message)
+                )
 
         # get the .msg file from the vault
         vault_id = param["vault_id"]
@@ -504,15 +554,21 @@ class MsgFileParserConnector(BaseConnector):
             vault_path = vault_info["path"]
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            self.debug_print(f"{MSGFILEPARSER_VAULT_INFO_BEFORE_EXTRACTION_ERR}. Error: {error_message}")
-            return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_VAULT_INFO_BEFORE_EXTRACTION_ERR)
+            self.debug_print(
+                f"{MSGFILEPARSER_VAULT_INFO_BEFORE_EXTRACTION_ERR}. Error: {error_message}"
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR, MSGFILEPARSER_VAULT_INFO_BEFORE_EXTRACTION_ERR
+            )
 
         try:
             mail = MsOxMessage(vault_path)
             self.debug_print(f"Mail: {mail}")
         except UnicodeDecodeError as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_PARSER_DECODE_ERR.format(error_message))
+            return action_result.set_status(
+                phantom.APP_ERROR, MSGFILEPARSER_PARSER_DECODE_ERR.format(error_message)
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(f"{MSGFILEPARSER_PARSER_MSG_FILE_ERR} Error: {error_message}")
@@ -524,7 +580,9 @@ class MsgFileParserConnector(BaseConnector):
         # create the email artifact
         email_artifact = dict()
 
-        ret_val = self._create_email_artifact(mail, email_artifact, action_result, param["artifact_name"])
+        ret_val = self._create_email_artifact(
+            mail, email_artifact, action_result, param["artifact_name"]
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -542,14 +600,18 @@ class MsgFileParserConnector(BaseConnector):
 
         # create a container if required
         if not container_id:
-            ret_val, container_id = self._create_container(action_result, email_artifact, label, severity, vault_path)
+            ret_val, container_id = self._create_container(
+                action_result, email_artifact, label, severity, vault_path
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
         # now work on the attachments
-        ret_val, vault_artifacts, url_artifacts, domain_artifacts = self._add_attachments_to_container(
-            mail, container_id, severity, run_auto_flag, action_result, email_artifact
+        ret_val, vault_artifacts, url_artifacts, domain_artifacts = (
+            self._add_attachments_to_container(
+                mail, container_id, severity, run_auto_flag, action_result, email_artifact
+            )
         )
 
         if phantom.is_success(ret_val):
@@ -573,15 +635,31 @@ class MsgFileParserConnector(BaseConnector):
                                 if body_html:
                                     urls = set()
                                     domains = set()
-                                    ret_val = self._extract_urls_domains(action_result, body_html, urls, domains)
+                                    ret_val = self._extract_urls_domains(
+                                        action_result, body_html, urls, domains
+                                    )
                                     if phantom.is_fail(ret_val):
                                         return action_result.get_status()
 
                                     email_artifact["cef"]["bodyHtml"] = body_html
                                     email_artifact["cef"]["bodyText"] = soup.get_text()
 
-                                    self._add_artifacts("requestURL", urls, "URL Artifact", 0, severity, url_artifacts)
-                                    self._add_artifacts("destinationDnsDomain", domains, "Domain Artifact", 0, severity, domain_artifacts)
+                                    self._add_artifacts(
+                                        "requestURL",
+                                        urls,
+                                        "URL Artifact",
+                                        0,
+                                        severity,
+                                        url_artifacts,
+                                    )
+                                    self._add_artifacts(
+                                        "destinationDnsDomain",
+                                        domains,
+                                        "Domain Artifact",
+                                        0,
+                                        severity,
+                                        domain_artifacts,
+                                    )
                                     artifacts.extend(url_artifacts)
                                     artifacts.extend(domain_artifacts)
                                 break
@@ -594,7 +672,9 @@ class MsgFileParserConnector(BaseConnector):
             self.debug_print(f"Unable to read bodyHtml from file. {error_message}.")
 
         # now add all the artifacts
-        ret_val, saved_artifact_count = self._save_to_existing_container(action_result, artifacts, container_id)
+        ret_val, saved_artifact_count = self._save_to_existing_container(
+            action_result, artifacts, container_id
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -687,7 +767,12 @@ if __name__ == "__main__":
             headers["Referer"] = f"{BaseConnector._get_phantom_base_url()}login"
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(f"{BaseConnector._get_phantom_base_url()}login", verify=False, data=data, headers=headers)
+            r2 = requests.post(
+                f"{BaseConnector._get_phantom_base_url()}login",
+                verify=False,
+                data=data,
+                headers=headers,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print(f"Unable to get session id from the platfrom. Error: {e!s}")
