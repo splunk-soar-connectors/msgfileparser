@@ -36,7 +36,6 @@ from phantom.vault import Vault
 # Constants imports
 from msgfileparser_consts import *
 
-
 _container_common = {
     "run_automation": False  # Don't run any playbooks, when this artifact is added
 }
