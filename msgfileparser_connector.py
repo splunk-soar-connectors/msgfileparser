@@ -34,7 +34,7 @@ from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 
 # Constants imports
-from msgfileparser_consts import *
+import msgfileparser_consts as consts
 
 _container_common = {
     "run_automation": False  # Don't run any playbooks, when this artifact is added
@@ -64,24 +64,27 @@ class MsgFileParserConnector(BaseConnector):
                 if not float(parameter).is_integer():
                     return action_result.set_status(
                         phantom.APP_ERROR,
-                        MSGFILEPARSER_INVALID_INT_ERR.format(message="", param=key),
+                        consts.MSGFILEPARSER_INVALID_INT_ERR.format(message="", param=key),
                     ), None
 
                 parameter = int(parameter)
             except:
                 return action_result.set_status(
-                    phantom.APP_ERROR, MSGFILEPARSER_INVALID_INT_ERR.format(message="", param=key)
+                    phantom.APP_ERROR,
+                    consts.MSGFILEPARSER_INVALID_INT_ERR.format(message="", param=key),
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    MSGFILEPARSER_INVALID_INT_ERR.format(message="non-negative", param=key),
+                    consts.MSGFILEPARSER_INVALID_INT_ERR.format(message="non-negative", param=key),
                 ), None
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    MSGFILEPARSER_INVALID_INT_ERR.format(message="non-zero positive", param=key),
+                    consts.MSGFILEPARSER_INVALID_INT_ERR.format(
+                        message="non-zero positive", param=key
+                    ),
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -92,8 +95,8 @@ class MsgFileParserConnector(BaseConnector):
         :return: error message
         """
 
-        error_code = MSGFILEPARSER_ERR_CODE_UNAVAILABLE
-        error_message = MSGFILEPARSER_ERR_MSG_UNAVAILABLE
+        error_code = consts.MSGFILEPARSER_ERR_CODE_UNAVAILABLE
+        error_message = consts.MSGFILEPARSER_ERR_MSG_UNAVAILABLE
 
         try:
             if e.args:
@@ -113,19 +116,21 @@ class MsgFileParserConnector(BaseConnector):
             vault_info = next(iter(vault_info))
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            self.debug_print(f"{MSGFILEPARSER_VAULT_INFO_EXTRACTION_ERR}. Error: {error_message}")
+            self.debug_print(
+                f"{consts.MSGFILEPARSER_VAULT_INFO_EXTRACTION_ERR}. Error: {error_message}"
+            )
             return action_result.set_status(
-                phantom.APP_ERROR, MSGFILEPARSER_VAULT_INFO_EXTRACTION_ERR
+                phantom.APP_ERROR, consts.MSGFILEPARSER_VAULT_INFO_EXTRACTION_ERR
             )
 
         if not vault_info:
-            return (phantom.APP_ERROR, MSGFILEPARSER_VAULT_ID_NOT_FOUND_ERR)
+            return (phantom.APP_ERROR, consts.MSGFILEPARSER_VAULT_ID_NOT_FOUND_ERR)
 
         try:
             metadata = vault_info["metadata"]
         except:
             return action_result.set_status(
-                phantom.APP_ERROR, MSGFILEPARSER_VAULT_METADATA_NOT_FOUND_ERR
+                phantom.APP_ERROR, consts.MSGFILEPARSER_VAULT_METADATA_NOT_FOUND_ERR
             )
 
         try:
@@ -232,7 +237,7 @@ class MsgFileParserConnector(BaseConnector):
         # if the header did not contain any email addresses then ignore this artifact
         message_id = headers.get("message-id")
         if (not cef_artifact) and (message_id is None):
-            self.debug_print(MSGFILEPARSER_FETCH_DETAILS_FROM_FILE_ERR)
+            self.debug_print(consts.MSGFILEPARSER_FETCH_DETAILS_FROM_FILE_ERR)
 
         if headers:
             # convert from CaseInsensitive to normal dict, so that it is serializable
@@ -366,7 +371,7 @@ class MsgFileParserConnector(BaseConnector):
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
                 self.debug_print(
-                    MSGFILEPARSER_UNABLE_TO_ADD_FILE_ERR.format(file_name, error_message)
+                    consts.MSGFILEPARSER_UNABLE_TO_ADD_FILE_ERR.format(file_name, error_message)
                 )
                 continue
 
@@ -393,9 +398,9 @@ class MsgFileParserConnector(BaseConnector):
         return (phantom.APP_SUCCESS, vault_artifacts, url_artifacts, domain_artifacts)
 
     def _extract_urls_domains(self, action_result, file_data, urls, domains):
-        email_regexc = re.compile(EMAIL_REGEX, re.IGNORECASE)
-        email_regexc2 = re.compile(EMAIL_REGEX2, re.IGNORECASE)
-        uri_regexc = re.compile(URI_REGEX, re.IGNORECASE)
+        email_regexc = re.compile(consts.EMAIL_REGEX, re.IGNORECASE)
+        email_regexc2 = re.compile(consts.EMAIL_REGEX2, re.IGNORECASE)
+        uri_regexc = re.compile(consts.URI_REGEX, re.IGNORECASE)
 
         try:
             soup = BeautifulSoup(file_data, "html.parser")
@@ -536,13 +541,15 @@ class MsgFileParserConnector(BaseConnector):
 
         label = param.get("label")
         if container_id is None and label is None:
-            return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_PROVIDE_LABEL_ERR)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.MSGFILEPARSER_PROVIDE_LABEL_ERR
+            )
         if container_id:
             # Make sure container exists first, provide a better error message than waiting for save_artifacts to fail
             ret_val, message, _ = self.get_container_info(container_id)
             if phantom.is_fail(ret_val):
                 return action_result.set_status(
-                    phantom.APP_ERROR, MSGFILEPARSER_CONTAINERS_NOT_FOUND_ERR.format(message)
+                    phantom.APP_ERROR, consts.MSGFILEPARSER_CONTAINERS_NOT_FOUND_ERR.format(message)
                 )
 
         # get the .msg file from the vault
@@ -554,10 +561,10 @@ class MsgFileParserConnector(BaseConnector):
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(
-                f"{MSGFILEPARSER_VAULT_INFO_BEFORE_EXTRACTION_ERR}. Error: {error_message}"
+                f"{consts.MSGFILEPARSER_VAULT_INFO_BEFORE_EXTRACTION_ERR}. Error: {error_message}"
             )
             return action_result.set_status(
-                phantom.APP_ERROR, MSGFILEPARSER_VAULT_INFO_BEFORE_EXTRACTION_ERR
+                phantom.APP_ERROR, consts.MSGFILEPARSER_VAULT_INFO_BEFORE_EXTRACTION_ERR
             )
 
         try:
@@ -566,12 +573,14 @@ class MsgFileParserConnector(BaseConnector):
         except UnicodeDecodeError as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, MSGFILEPARSER_PARSER_DECODE_ERR.format(error_message)
+                phantom.APP_ERROR, consts.MSGFILEPARSER_PARSER_DECODE_ERR.format(error_message)
             )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            self.debug_print(f"{MSGFILEPARSER_PARSER_MSG_FILE_ERR} Error: {error_message}")
-            return action_result.set_status(phantom.APP_ERROR, MSGFILEPARSER_PARSER_MSG_FILE_ERR)
+            self.debug_print(f"{consts.MSGFILEPARSER_PARSER_MSG_FILE_ERR} Error: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.MSGFILEPARSER_PARSER_MSG_FILE_ERR
+            )
 
         # the list of artifacts will be stored in this var
         artifacts = list()
@@ -692,7 +701,7 @@ class MsgFileParserConnector(BaseConnector):
 
         self.debug_print("action_id", self.get_action_identifier())
 
-        if action_id == MSGFILEPARSER_EXTRACT_EMAIL_ACTION:
+        if action_id == consts.MSGFILEPARSER_EXTRACT_EMAIL_ACTION:
             ret_val = self._handle_extract_email(param)
 
         return ret_val
