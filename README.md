@@ -1,7 +1,7 @@
 # MSG File Parser
 
 Publisher: Splunk <br>
-Connector Version: 2.2.11 <br>
+Connector Version: 2.2.12 <br>
 Product Vendor: Phantom <br>
 Product Name: MSG File Parser <br>
 Minimum Product Version: 7.0.0
