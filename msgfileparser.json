@@ -14,8 +14,8 @@
     "utctime_updated": "2026-08-04T00:11:08.297589Z",
     "package_name": "phantom_msgfileparser",
     "main_module": "msgfileparser_connector.py",
-    "min_phantom_version": "6.1.1",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "fips_compliant": true,
     "latest_tested_versions": [
         "Module outlookmsgfile, April 26 2021"
@@ -212,26 +212,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "compoundfiles",
-                "input_file": "wheels/shared/compoundfiles-0.3-py2.py3-none-any.whl"
-            },
-            {
-                "module": "compressed_rtf",
-                "input_file": "wheels/py3/compressed_rtf-1.0.7-py3-none-any.whl"
-            },
-            {
-                "module": "msg_parser",
-                "input_file": "wheels/shared/msg_parser-1.2.0-py2.py3-none-any.whl"
-            },
-            {
-                "module": "olefile",
-                "input_file": "wheels/shared/olefile-0.47-py2.py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {

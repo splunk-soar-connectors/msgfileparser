@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.2.11 <br>
 Product Vendor: Phantom <br>
 Product Name: MSG File Parser <br>
-Minimum Product Version: 6.1.1
+Minimum Product Version: 7.0.0
 
 This app parses an outlook .msg file and extracts IOCs into Container and Artifacts
 
