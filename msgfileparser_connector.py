@@ -68,7 +68,7 @@ class MsgFileParserConnector(BaseConnector):
                     ), None
 
                 parameter = int(parameter)
-            except:
+            except BaseException:
                 return action_result.set_status(
                     phantom.APP_ERROR,
                     consts.MSGFILEPARSER_INVALID_INT_ERR.format(message="", param=key),
@@ -105,7 +105,7 @@ class MsgFileParserConnector(BaseConnector):
                     error_message = str(e)
                 elif len(e.args) == 1:
                     error_message = e.args[0]
-        except:
+        except BaseException:
             pass
 
         return f"Error Code: {error_code}. Error Message: {error_message}"
@@ -128,24 +128,24 @@ class MsgFileParserConnector(BaseConnector):
 
         try:
             metadata = vault_info["metadata"]
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, consts.MSGFILEPARSER_VAULT_METADATA_NOT_FOUND_ERR
             )
 
         try:
             cef_artifact["fileHashSha256"] = metadata["sha256"]
-        except:
+        except BaseException:
             pass
 
         try:
             cef_artifact["fileHashMd5"] = metadata["md5"]
-        except:
+        except BaseException:
             pass
 
         try:
             cef_artifact["fileHashSha1"] = metadata["sha1"]
-        except:
+        except BaseException:
             pass
 
         return phantom.APP_SUCCESS
@@ -192,17 +192,17 @@ class MsgFileParserConnector(BaseConnector):
             try:
                 value = value.decode(encoding)
                 new_str_list.append(value)
-            except:
+            except BaseException:
                 try:
                     if encoding != "utf-8":
                         value = str(value, encoding)
-                except:
+                except BaseException:
                     pass
 
                 try:
                     if value:
                         new_str_list.append(UnicodeDammit(value).unicode_markup)
-                except:
+                except BaseException:
                     pass
 
         if new_str_list and len(new_str_list) == len(encoded_strings):
@@ -509,7 +509,7 @@ class MsgFileParserConnector(BaseConnector):
 
         try:
             container["name"] = email_artifact["cef"]["emailHeaders"]["Subject"]
-        except:
+        except BaseException:
             pass
         if not container.get("name"):
             container["name"] = os.path.basename(vault_path)
